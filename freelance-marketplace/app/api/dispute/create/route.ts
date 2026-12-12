@@ -4,298 +4,153 @@ import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 
-export async function POST(
-  req: NextRequest
-) {
+export async function POST(req: NextRequest) {
   try {
-    // 1. Authentication
-    const session =
-      await getServerSession(authOptions);
+    const session = await getServerSession(authOptions);
 
     if (!session?.user?.id) {
-      return NextResponse.json(
-        {
-          message: "Unauthorized",
-        },
-        { status: 401 }
-      );
+      return NextResponse.json({ message: "Unauthorized" }, { status: 401 });
     }
 
-    // 2. Only CLIENT / FREELANCER
-    if (
-      session.user.role !== "CLIENT" &&
-      session.user.role !== "FREELANCER"
-    ) {
+    if (session.user.role !== "CLIENT" && session.user.role !== "FREELANCER") {
       return NextResponse.json(
-        {
-          message:
-            "Only clients or freelancers can raise disputes",
-        },
+        { message: "Only clients or freelancers can raise disputes" },
         { status: 403 }
       );
     }
 
-    // 3. Request body
-    const body = await req.json();
+    let body: unknown;
+    try {
+      body = await req.json();
+    } catch {
+      return NextResponse.json({ message: "Invalid JSON body" }, { status: 400 });
+    }
 
-    const {
-      milestoneId,
-      reason,
-      evidence,
-    } = body;
+    if (!body || typeof body !== "object" || Array.isArray(body)) {
+      return NextResponse.json({ message: "Invalid request body" }, { status: 400 });
+    }
 
-    if (
-      typeof milestoneId !== "string" ||
-      !milestoneId.trim()
-    ) {
+    const input = body as Record<string, unknown>;
+    const milestoneId = typeof input.milestoneId === "string" ? input.milestoneId.trim() : "";
+    const reason = typeof input.reason === "string" ? input.reason.trim() : "";
+    const evidence = typeof input.evidence === "string" ? input.evidence.trim() : "";
+
+    if (!milestoneId) {
+      return NextResponse.json({ message: "Milestone ID is required" }, { status: 400 });
+    }
+    if (!reason || reason.length > 5000) {
       return NextResponse.json(
-        {
-          message:
-            "Milestone ID is required",
-        },
+        { message: "Dispute reason must be between 1 and 5000 characters" },
         { status: 400 }
       );
     }
-
-    if (
-      typeof reason !== "string" ||
-      !reason.trim()
-    ) {
-      return NextResponse.json(
-        {
-          message:
-            "Dispute reason is required",
-        },
-        { status: 400 }
-      );
+    if (evidence.length > 10000) {
+      return NextResponse.json({ message: "Evidence is too long" }, { status: 400 });
     }
 
-    // 4. Get milestone
-    const milestone =
-      await prisma.milestone.findUnique({
-        where: {
-          id: milestoneId,
-        },
-        include: {
-          job: {
-            select: {
-              id: true,
-              clientId: true,
-              selectedFreelancerId: true,
-            },
+    const milestone = await prisma.milestone.findUnique({
+      where: { id: milestoneId },
+      include: {
+        job: {
+          select: {
+            id: true,
+            clientId: true,
+            selectedFreelancerId: true,
           },
-          escrow: true,
         },
-      });
+        escrow: true,
+      },
+    });
 
     if (!milestone) {
-      return NextResponse.json(
-        {
-          message:
-            "Milestone not found",
-        },
-        { status: 404 }
-      );
+      return NextResponse.json({ message: "Milestone not found" }, { status: 404 });
     }
 
-    // 5. Resolve current user's profile
-    let clientProfileId:
-      | string
-      | null = null;
+    let clientProfileId: string | null = null;
+    let freelancerProfileId: string | null = null;
 
-    let freelancerProfileId:
-      | string
-      | null = null;
-
-    if (
-      session.user.role === "CLIENT"
-    ) {
-      const profile =
-        await prisma.clientProfile.findUnique(
-          {
-            where: {
-              userId: session.user.id,
-            },
-            select: {
-              id: true,
-            },
-          }
-        );
-
+    if (session.user.role === "CLIENT") {
+      const profile = await prisma.clientProfile.findUnique({
+        where: { userId: session.user.id },
+        select: { id: true },
+      });
       if (!profile) {
-        return NextResponse.json(
-          {
-            message:
-              "Client profile not found",
-          },
-          { status: 404 }
-        );
+        return NextResponse.json({ message: "Client profile not found" }, { status: 404 });
       }
-
       clientProfileId = profile.id;
-    }
-
-    if (
-      session.user.role ===
-      "FREELANCER"
-    ) {
-      const profile =
-        await prisma.freelancerProfile.findUnique(
-          {
-            where: {
-              userId: session.user.id,
-            },
-            select: {
-              id: true,
-            },
-          }
-        );
-
+    } else {
+      const profile = await prisma.freelancerProfile.findUnique({
+        where: { userId: session.user.id },
+        select: { id: true },
+      });
       if (!profile) {
-        return NextResponse.json(
-          {
-            message:
-              "Freelancer profile not found",
-          },
-          { status: 404 }
-        );
+        return NextResponse.json({ message: "Freelancer profile not found" }, { status: 404 });
       }
-
-      freelancerProfileId =
-        profile.id;
+      freelancerProfileId = profile.id;
     }
 
-    // 6. Verify user belongs to this job
-    const isClient =
-      clientProfileId ===
-      milestone.job.clientId;
-
-    const isFreelancer =
-      freelancerProfileId ===
-      milestone.job
-        .selectedFreelancerId;
-
+    const isClient = clientProfileId === milestone.job.clientId;
+    const isFreelancer = freelancerProfileId === milestone.job.selectedFreelancerId;
     if (!isClient && !isFreelancer) {
       return NextResponse.json(
-        {
-          message:
-            "You are not a participant in this job",
-        },
+        { message: "You are not a participant in this job" },
         { status: 403 }
       );
     }
 
-    // 7. Only valid milestone states
-    if (
-      milestone.status !== "FUNDED" &&
-      milestone.status !== "SUBMITTED"
-    ) {
-      return NextResponse.json(
-        {
-          message:
-            "This milestone cannot be disputed in its current state",
-        },
-        { status: 400 }
-      );
-    }
-
-    // 8. Escrow must exist
     if (!milestone.escrow) {
       return NextResponse.json(
-        {
-          message:
-            "Escrow not found for this milestone",
-        },
+        { message: "Escrow not found for this milestone" },
         { status: 400 }
       );
     }
 
-    // 9. Prevent duplicate open dispute
-    const existingDispute =
-      await prisma.dispute.findFirst({
+    // The conditional update is the concurrency guard: only one request can
+    // move a funded/submitted milestone into DISPUTED.
+    const result = await prisma.$transaction(async (tx) => {
+      const changed = await tx.milestone.updateMany({
         where: {
+          id: milestoneId,
+          status: { in: ["FUNDED", "SUBMITTED"] },
+          escrowId: { not: null },
+        },
+        data: { status: "DISPUTED" },
+      });
+
+      if (changed.count !== 1) {
+        return null;
+      }
+
+      const dispute = await tx.dispute.create({
+        data: {
           milestoneId,
-          status: {
-            in: [
-              "OPEN",
-              "UNDER_REVIEW",
-            ],
-          },
+          openedById: session.user.id,
+          reason,
+          evidence: evidence || null,
+          status: "OPEN",
         },
       });
 
-    if (existingDispute) {
+      return { dispute };
+    });
+
+    if (!result) {
       return NextResponse.json(
-        {
-          message:
-            "An active dispute already exists",
-        },
-        { status: 400 }
+        { message: "This milestone is no longer eligible for a new dispute" },
+        { status: 409 }
       );
     }
-
-    // 10. Create dispute + freeze milestone
-    const result =
-      await prisma.$transaction(
-        async (tx) => {
-          const dispute =
-            await tx.dispute.create({
-              data: {
-                milestoneId,
-                openedById:
-                  session.user.id,
-                reason:
-                  reason.trim(),
-                evidence:
-                  typeof evidence ===
-                    "string" &&
-                  evidence.trim()
-                    ? evidence.trim()
-                    : null,
-                status: "OPEN",
-              },
-            });
-
-          const updatedMilestone =
-            await tx.milestone.update({
-              where: {
-                id: milestoneId,
-              },
-              data: {
-                status: "DISPUTED",
-              },
-            });
-
-          return {
-            dispute,
-            milestone:
-              updatedMilestone,
-          };
-        }
-      );
 
     return NextResponse.json(
       {
         success: true,
-        message:
-          "Dispute raised successfully",
+        message: "Dispute raised successfully",
         dispute: result.dispute,
-        milestone:
-          result.milestone,
       },
       { status: 201 }
     );
   } catch (error) {
-    console.error(
-      "Create dispute error:",
-      error
-    );
-
-    return NextResponse.json(
-      {
-        message: "Server Error",
-      },
-      { status: 500 }
-    );
+    console.error("Create dispute error:", error);
+    return NextResponse.json({ message: "Server Error" }, { status: 500 });
   }
 }
