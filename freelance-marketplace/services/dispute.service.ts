@@ -14,7 +14,8 @@ export async function resolveDispute(
   decision:
     | "CLIENT_WON"
     | "FREELANCER_WON",
-  note?: string
+  note?: string,
+  txHash?: string
 ) {
   const { data } =
     await axios.post(
@@ -22,6 +23,7 @@ export async function resolveDispute(
       {
         decision,
         note,
+        txHash,
       }
     );
 
