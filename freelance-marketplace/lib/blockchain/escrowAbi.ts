@@ -28,6 +28,8 @@ export const escrowAbi = [
   "function getEscrow(uint256 escrowId) view returns (address client, address freelancer, uint256 amount, uint8 status)",
 
   "function getEscrowCount() view returns (uint256)",
+  "function owner() view returns (address)",
+  "error OwnableUnauthorizedAccount(address account)",
 
   // -----------------------------------------
   // EVENTS
