@@ -6,6 +6,7 @@ import TransactionHistory from "@/components/escrow/TransactionHistory";
 import { useEscrow } from "@/hooks/useEscrow";
 import { approveMilestone } from "@/services/milestone.action";
 import RaiseDisputeForm from "@/components/dispute/RaiseDisputeForm";
+import DisputeDiscussion from "@/components/dispute/DisputeDiscussion";
 import { ethers } from "ethers";
 import { toast } from "sonner";
 
@@ -593,6 +594,10 @@ export default function MilestoneCard({
           </div>
 
         </div>
+      )}
+
+      {milestone.status === "DISPUTED" && (
+        <DisputeDiscussion milestoneId={milestone.id} />
       )}
 
       {/* =====================================================
