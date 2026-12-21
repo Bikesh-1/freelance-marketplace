@@ -27,6 +27,7 @@ model User {
   walletTransactions WalletTransaction[]
   recommendations    AIRecommendation[]
   openedDisputes     Dispute[]
+  disputeComments    DisputeComment[]
 
   @@index([role])
   @@index([walletAddress])
@@ -422,7 +423,25 @@ model Dispute {
   updatedAt DateTime @updatedAt
 
   @@index([milestoneId])
+  comments DisputeComment[]
+
+  @@index([milestoneId])
   @@index([status])
+}
+
+model DisputeComment {
+  id        String   @id @default(cuid())
+  disputeId String
+  authorId  String
+  body      String   @db.Text
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  dispute Dispute @relation(fields: [disputeId], references: [id], onDelete: Cascade)
+  author  User    @relation(fields: [authorId], references: [id], onDelete: Cascade)
+
+  @@index([disputeId, createdAt])
+  @@index([authorId])
 }
 
 enum EscrowTransactionType {
