@@ -182,7 +182,6 @@ export async function POST(req: NextRequest) {
       message: "Payment released successfully",
       escrow: result.escrow,
       milestone: result.milestone,
-      jobCompleted,
     });
   } catch (error) {
     if (error instanceof Error && error.message === "ESCROW_ALREADY_PROCESSED") {
