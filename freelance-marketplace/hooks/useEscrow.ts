@@ -5,6 +5,7 @@ import { ethers } from "ethers";
 import axios from "axios";
 import { getBrowserProvider, switchToHardhatLocal, getConfiguredChainId } from "@/lib/blockchain/provider";
 import { getEscrowContract } from "@/lib/blockchain/escrow";
+import { escrowAbi } from "@/lib/blockchain/escrowAbi";
 
 export function useEscrow() {
   const [loading, setLoading] = useState(false);
@@ -677,7 +678,7 @@ const createAndFundEscrow = async (
       const revertData = errorObj.data || errorObj.info?.error?.data;
       if (revertData) {
         try {
-          const parsed = new ethers.Interface((await import('@/lib/blockchain/escrowAbi')).escrowAbi).parseError(revertData);
+          const parsed = new ethers.Interface(escrowAbi).parseError(revertData);
           if (parsed) decoded = parsed.name;
         } catch {}
       }
