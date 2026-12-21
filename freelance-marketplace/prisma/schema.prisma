@@ -422,7 +422,6 @@ model Dispute {
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
-  @@index([milestoneId])
   comments DisputeComment[]
 
   @@index([milestoneId])
