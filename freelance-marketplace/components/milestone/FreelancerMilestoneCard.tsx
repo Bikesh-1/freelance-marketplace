@@ -4,6 +4,7 @@ import { useState } from "react";
 
 import { submitMilestone } from "@/services/milestone.action";
 import RaiseDisputeForm from "@/components/dispute/RaiseDisputeForm";
+import DisputeDiscussion from "@/components/dispute/DisputeDiscussion";
 import { toast } from "sonner";
 
 type Milestone = {
@@ -419,6 +420,10 @@ export default function FreelancerMilestoneCard({
           </div>
 
         </div>
+      )}
+
+      {milestone.status === "DISPUTED" && (
+        <DisputeDiscussion milestoneId={milestone.id} />
       )}
 
       {/* =====================================================
