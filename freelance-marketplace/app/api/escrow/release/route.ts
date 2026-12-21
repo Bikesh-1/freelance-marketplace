@@ -177,21 +177,6 @@ export async function POST(req: NextRequest) {
       };
     });
 
-    // Mark the job complete only after every milestone's payment has been released.
-    const remainingMilestones = await prisma.milestone.count({
-      where: {
-        jobId: escrow.milestone!.jobId,
-        status: { not: "RELEASED" },
-      },
-    });
-    const jobCompleted = remainingMilestones === 0;
-    if (jobCompleted) {
-      await prisma.job.updateMany({
-        where: { id: escrow.milestone!.jobId, status: { not: "COMPLETED" } },
-        data: { status: "COMPLETED" },
-      });
-    }
-
     return NextResponse.json({
       success: true,
       message: "Payment released successfully",
