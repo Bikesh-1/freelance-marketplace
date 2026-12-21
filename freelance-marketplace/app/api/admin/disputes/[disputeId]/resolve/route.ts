@@ -1,4 +1,4 @@
-import { ethers, Prisma } from "ethers";
+import { ethers } from "ethers";
 import { NextRequest, NextResponse } from "next/server";
 import { getServerSession } from "next-auth";
 
