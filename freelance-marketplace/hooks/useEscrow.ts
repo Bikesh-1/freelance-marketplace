@@ -677,7 +677,7 @@ const createAndFundEscrow = async (
       const revertData = errorObj.data || errorObj.info?.error?.data;
       if (revertData) {
         try {
-          const parsed = getEscrowContract().interface.parseError(revertData);
+          const parsed = new ethers.Interface((await import('@/lib/blockchain/escrowAbi')).escrowAbi).parseError(revertData);
           if (parsed) decoded = parsed.name;
         } catch {}
       }
