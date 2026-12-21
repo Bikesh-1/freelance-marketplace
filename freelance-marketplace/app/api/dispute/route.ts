@@ -12,13 +12,22 @@ export async function GET() {
     }
 
     const isAdmin = session.user.role === "ADMIN";
+    const milestoneId = new URLSearchParams(
+      new URLSearchParams()
+    ).get("milestoneId");
+    const requestUrl = new URL((globalThis as { location?: { href?: string } }).location?.href || "http://localhost");
+    const requestedMilestoneId = requestUrl.searchParams.get("milestoneId");
+    const participantFilter = isAdmin ? {} : {
+      OR: [
+        { openedById: session.user.id },
+        { milestone: { job: { client: { userId: session.user.id } } } },
+        { milestone: { job: { selectedFreelancer: { userId: session.user.id } } } },
+      ],
+    };
     const disputes = await prisma.dispute.findMany({
-      where: isAdmin ? undefined : {
-        OR: [
-          { openedById: session.user.id },
-          { milestone: { job: { client: { userId: session.user.id } } } },
-          { milestone: { job: { selectedFreelancer: { userId: session.user.id } } } },
-        ],
+      where: {
+        ...participantFilter,
+        ...(requestedMilestoneId ? { milestoneId: requestedMilestoneId } : {}),
       },
       select: {
         id: true,
@@ -32,6 +41,15 @@ export async function GET() {
         createdAt: true,
         updatedAt: true,
         openedBy: { select: { id: true, name: true, role: true } },
+        comments: {
+          orderBy: { createdAt: "asc" },
+          select: {
+            id: true,
+            body: true,
+            createdAt: true,
+            author: { select: { id: true, name: true, role: true } },
+          },
+        },
         milestone: {
           select: {
             id: true,
