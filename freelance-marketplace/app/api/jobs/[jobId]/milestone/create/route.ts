@@ -76,12 +76,24 @@ export async function POST(
       );
     }
 
-    // 5. Job must be in valid state
-    if (job.status !== "OPEN" && job.status !== "IN_PROGRESS") {
+    // 5. A completed job may be reopened by its owner when all
+    // existing milestones were released and a new milestone is added.
+    // Cancelled jobs and completed jobs without a selected freelancer stay locked.
+    const canReopenCompletedJob =
+      job.status === "COMPLETED" &&
+      Boolean(job.selectedFreelancerId) &&
+      job.milestones.length > 0 &&
+      job.milestones.every((milestone) => milestone.status === "RELEASED");
+
+    if (
+      job.status !== "OPEN" &&
+      job.status !== "IN_PROGRESS" &&
+      !canReopenCompletedJob
+    ) {
       return NextResponse.json(
         {
           message:
-            "Milestones cannot be created for this job",
+            "Milestones can only be created for open or in-progress jobs. A completed job can be reopened only after all previous milestones are released.",
         },
         { status: 400 }
       );
@@ -218,29 +230,34 @@ export async function POST(
       );
     }
 
-    // 13. Create milestone
-    const milestone =
-      await prisma.milestone.create({
+    // 13. Create the milestone and reopen a completed job atomically.
+    const milestone = await prisma.$transaction(async (tx) => {
+      if (canReopenCompletedJob) {
+        await tx.job.updateMany({
+          where: {
+            id: job.id,
+            clientId: clientProfile.id,
+            status: "COMPLETED",
+          },
+          data: { status: "IN_PROGRESS" },
+        });
+      }
+
+      return tx.milestone.create({
         data: {
           jobId: job.id,
-
           title: title.trim(),
-
           description:
-            typeof description === "string" &&
-            description.trim()
+            typeof description === "string" && description.trim()
               ? description.trim()
               : null,
-
           amount: milestoneAmount,
-
           dueDate: parsedDueDate,
-
           order: milestoneOrder,
-
           status: "PENDING",
         },
       });
+    });
 
     return NextResponse.json(
       {
