@@ -61,6 +61,7 @@ export async function POST(
           select: {
             amount: true,
             order: true,
+            status: true,
           },
         },
       },
