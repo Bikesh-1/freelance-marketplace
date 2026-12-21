@@ -85,10 +85,15 @@ export default function AdminDisputesPage() {
 
       setResolving(dispute.id);
 
-      if (decision === "CLIENT_WON") await adminRefundClient(escrowIndex);
-      if (decision === "FREELANCER_WON") await adminReleasePayment(escrowIndex);
+      const receipt = decision === "CLIENT_WON"
+        ? await adminRefundClient(escrowIndex)
+        : await adminReleasePayment(escrowIndex);
 
-      await resolveDispute(dispute.id, decision);
+      if (!receipt?.hash) {
+        throw new Error("Blockchain settlement did not return a transaction hash.");
+      }
+
+      await resolveDispute(dispute.id, decision, undefined, receipt.hash);
 
       setDisputes((current) =>
         current.map((item) =>
