@@ -629,58 +629,96 @@ const createAndFundEscrow = async (
   // ADMIN RELEASE
   // --------------------------------------------------
 
+  const getAdminSettlementContract = async () => {
+    const provider = getBrowserProvider();
+    const network = await provider.getNetwork();
+    const expectedChainId = getConfiguredChainId();
+    if (network.chainId !== expectedChainId) {
+      throw new Error(`Wrong network. Please switch MetaMask to chain ${expectedChainId.toString()}.`);
+    }
+
+    const signer = await provider.getSigner();
+    const signerAddress = await signer.getAddress();
+    const contract = getEscrowContract(signer);
+    const contractAddress = await contract.getAddress();
+    const code = await provider.getCode(contractAddress);
+    if (!code || code === "0x") {
+      throw new Error("Escrow contract is not deployed on the connected network.");
+    }
+
+    const ownerAddress = await contract.owner();
+    if (ownerAddress.toLowerCase() !== signerAddress.toLowerCase()) {
+      throw new Error(
+        `This wallet is not the escrow contract owner. Connect the owner/deployer wallet (${ownerAddress}) in MetaMask, then retry.`
+      );
+    }
+
+    return contract;
+  };
+
   const adminReleasePayment = async (escrowId: number) => {
     try {
       setLoading(true);
       setError(null);
-
-      const provider = getBrowserProvider();
-      const signer = await provider.getSigner();
-      const contract = getEscrowContract(signer);
+      const contract = await getAdminSettlementContract();
+      const escrow = await contract.getEscrow(escrowId);
+      if (Number(escrow[3]) !== 1) {
+        throw new Error(`This escrow is not funded. Current on-chain status: ${Number(escrow[3])} (expected FUNDED).`);
+      }
+      await contract.adminReleasePayment.staticCall(escrowId);
       const tx = await contract.adminReleasePayment(escrowId);
       const receipt = await tx.wait();
-
+      if (!receipt || receipt.status !== 1) throw new Error("Admin release transaction was not confirmed.");
       return receipt;
     } catch (err: unknown) {
-      console.error("Admin release error:",err);
-
-      const errorObj = err as {
-        shortMessage?: string;
-        reason?: string;
-        message?: string;
-      };
-
-      const message =
-        errorObj.shortMessage ||
-        errorObj.reason ||
-        errorObj.message ||
-        "Admin release failed";
-
+      console.error("Admin release error:", err);
+      const errorObj = err as { shortMessage?: string; reason?: string; message?: string; data?: string; info?: { error?: { data?: string } } };
+      let decoded = "";
+      const revertData = errorObj.data || errorObj.info?.error?.data;
+      if (revertData) {
+        try {
+          const parsed = getEscrowContract().interface.parseError(revertData);
+          if (parsed) decoded = parsed.name;
+        } catch {}
+      }
+      const message = decoded === "OwnableUnauthorizedAccount"
+        ? "Connected wallet is not authorized as the escrow contract owner. Connect the deployer/owner wallet."
+        : errorObj.shortMessage || errorObj.reason || errorObj.message || "Admin release failed";
       setError(message);
-
       throw new Error(message);
     } finally {
       setLoading(false);
     }
   };
 
-
   const adminRefundClient = async (escrowId: number) => {
     try {
       setLoading(true);
       setError(null);
-
-      const provider = getBrowserProvider();
-      const signer = await provider.getSigner();
-      const contract = getEscrowContract(signer);
+      const contract = await getAdminSettlementContract();
+      const escrow = await contract.getEscrow(escrowId);
+      if (Number(escrow[3]) !== 1) {
+        throw new Error(`This escrow is not funded. Current on-chain status: ${Number(escrow[3])} (expected FUNDED).`);
+      }
+      await contract.adminRefundClient.staticCall(escrowId);
       const tx = await contract.adminRefundClient(escrowId);
       const receipt = await tx.wait();
+      if (!receipt || receipt.status !== 1) throw new Error("Admin refund transaction was not confirmed.");
       return receipt;
-
     } catch (err: unknown) {
-      console.error("Admin refund error:",err);
-      const errorObj = err as {shortMessage?: string;reason?: string;message?: string;};
-      const message = errorObj.shortMessage || errorObj.reason || errorObj.message ||"Admin refund failed";
+      console.error("Admin refund error:", err);
+      const errorObj = err as { shortMessage?: string; reason?: string; message?: string; data?: string; info?: { error?: { data?: string } } };
+      let decoded = "";
+      const revertData = errorObj.data || errorObj.info?.error?.data;
+      if (revertData) {
+        try {
+          const parsed = getEscrowContract().interface.parseError(revertData);
+          if (parsed) decoded = parsed.name;
+        } catch {}
+      }
+      const message = decoded === "OwnableUnauthorizedAccount"
+        ? "Connected wallet is not authorized as the escrow contract owner. Connect the deployer/owner wallet."
+        : errorObj.shortMessage || errorObj.reason || errorObj.message || "Admin refund failed";
       setError(message);
       throw new Error(message);
     } finally {
