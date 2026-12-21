@@ -15,7 +15,7 @@ type Dispute = {
   comments: Comment[];
 };
 
-export default function DisputeDiscussion({ milestoneId }: { milestoneId: string }) {
+export default function DisputeDiscussion({ milestoneId, readOnly = false }: { milestoneId: string; readOnly?: boolean }) {
   const [dispute, setDispute] = useState<Dispute | null>(null);
   const [message, setMessage] = useState("");
   const [loading, setLoading] = useState(true);
@@ -108,8 +108,8 @@ export default function DisputeDiscussion({ milestoneId }: { milestoneId: string
 
       {error && <p role="alert" className="mt-3 text-xs font-medium text-red-600">{error}</p>}
 
-      {isClosed ? (
-        <p className="mt-4 rounded-xl bg-neutral-100 px-3 py-3 text-xs text-neutral-500">This dispute is closed. New responses are disabled.</p>
+      {isClosed || readOnly ? (
+        <p className="mt-4 rounded-xl bg-neutral-100 px-3 py-3 text-xs text-neutral-500">{isClosed ? "This dispute is closed. New responses are disabled." : "Admin view: participant responses are visible here."}</p>
       ) : (
         <div className="mt-4 border-t border-neutral-100 pt-4">
           <label htmlFor={`dispute-response-${milestoneId}`} className="mb-2 block text-xs font-semibold text-neutral-800">Add your point of view</label>
