@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { getAdminDisputes, resolveDispute } from "@/services/dispute.service";
 import { useEscrow } from "@/hooks/useEscrow";
 import { toast } from "sonner";
+import DisputeDiscussion from "@/components/dispute/DisputeDiscussion";
 
 type Dispute = {
   id: string;
@@ -239,6 +240,8 @@ export default function AdminDisputesPage() {
                         </a>
                       </section>
                     )}
+
+                    <DisputeDiscussion milestoneId={dispute.milestone.id} readOnly />
                   </div>
 
                   <aside className="rounded-xl border border-neutral-200 bg-neutral-50 p-4">
