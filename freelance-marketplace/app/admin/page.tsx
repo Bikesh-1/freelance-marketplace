@@ -4,6 +4,7 @@ import { getServerSession } from "next-auth";
 
 import { authOptions } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
+import AdminLogoutButton from "@/components/admin/AdminLogoutButton";
 
 export default async function AdminDashboard() {
   const session = await getServerSession(authOptions);
@@ -51,7 +52,10 @@ export default async function AdminDashboard() {
             <h1 className="mt-2 text-3xl font-bold tracking-tight sm:text-4xl">Marketplace overview</h1>
             <p className="mt-2 text-sm text-neutral-500">Operational counts from the live database.</p>
           </div>
-          <Link href="/" className="rounded-xl border border-neutral-200 bg-white px-4 py-2.5 text-sm font-semibold">Visit marketplace</Link>
+          <div className="flex flex-wrap gap-2">
+            <Link href="/" className="rounded-xl border border-neutral-200 bg-white px-4 py-2.5 text-sm font-semibold">Visit marketplace</Link>
+            <AdminLogoutButton />
+          </div>
         </header>
 
         <section className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
