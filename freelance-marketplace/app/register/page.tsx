@@ -3,7 +3,6 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 
-import Card from "@/components/ui/card";
 import Button from "@/components/ui/button";
 import Navbar from "@/components/layout/navbar";
 import { toast } from "sonner";
@@ -67,7 +66,7 @@ export default function RegisterPage() {
             </div>
 
             <div className="min-h-screen flex">
-                <div className="hidden md:flex w-1/2 min-h-screen bg-black text-white items-center justify-center relative overflow-hidden">
+                <div className="relative hidden min-h-screen w-1/2 items-center justify-center overflow-hidden bg-slate-950 text-white md:flex">
                     <div className="relative z-10 px-12 max-w-xl">
                         <p className="text-sm uppercase tracking-[0.3em] font-oswald mb-6">
                             Freelanzo
@@ -96,9 +95,9 @@ export default function RegisterPage() {
                 </div>
 
                 {/* ================= RIGHT SIDE ================= */}
-                <div className="w-full md:w-1/2 min-h-screen bg-[#F7F4EE] flex items-center justify-center px-6 pt-24 pb-10">
-                    <Card className="w-full max-w-md text-black border-gray-800">
-                        <h1 className="text-4xl font-bold mb-2 font-oswald">
+                <div className="flex min-h-screen w-full items-center justify-center bg-[#F7F4EE] px-5 pb-10 pt-24 md:w-1/2">
+                    <Card className="w-full max-w-md rounded-3xl border border-slate-200 bg-white p-6 text-black shadow-sm sm:p-8">
+                        <h1 className="mb-2 font-oswald text-3xl font-bold tracking-tight sm:text-4xl">
                             Create your account
                         </h1>
 
@@ -111,7 +110,7 @@ export default function RegisterPage() {
                             onSubmit={handleRegister}
                             className="space-y-4"
                         >
-                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
 
                                 <div>
                                     <label className="block text-sm mb-2">
@@ -123,7 +122,7 @@ export default function RegisterPage() {
                                         placeholder="Full name"
                                         value={name}
                                         onChange={(e) => setName(e.target.value)}
-                                        className="w-full border border-gray-700 rounded-md bg-[#0B0B0F] text-white px-4 py-3 outline-none focus:border-white transition"
+                                        className="h-12 w-full rounded-xl border border-slate-200 bg-white px-4 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-slate-900 focus:ring-2 focus:ring-slate-900/10"
                                         required
                                     />
                                 </div>
@@ -172,7 +171,7 @@ export default function RegisterPage() {
         <select
             value={role}
             onChange={(e) => setRole(e.target.value)}
-            className="w-full border border-gray-700 rounded-md bg-[#0B0B0F] text-white px-4 py-3 outline-none focus:border-white transition cursor-pointer"
+            className="h-12 w-full rounded-xl border border-slate-200 bg-white px-4 text-sm text-slate-900 outline-none transition focus:border-slate-900 focus:ring-2 focus:ring-slate-900/10"
         >
             <option value="FREELANCER">
                 Freelancer
