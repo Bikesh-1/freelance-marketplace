@@ -44,7 +44,7 @@ export default async function ClientJobsPage() {
     <>
       <Navbar />
 
-      <main className="min-h-screen bg-[#f7f7f8] px-4 py-8 sm:px-6 lg:px-8">
+      <main className="min-h-screen bg-[#f7f7f5] px-4 py-8 sm:px-6 lg:px-8">
         <div className="mx-auto max-w-7xl">
 
           {/* =====================================================
@@ -56,7 +56,7 @@ export default async function ClientJobsPage() {
             <div>
               <div className="mb-3 flex items-center gap-2">
 
-                <span className="h-2 w-2 rounded-full bg-red-500" />
+                <span className="h-2 w-2 rounded-full bg-slate-950" />
 
                 <span className="text-[10px] font-semibold uppercase tracking-[0.16em] text-neutral-400">
                   Client Workspace
@@ -76,7 +76,7 @@ export default async function ClientJobsPage() {
 
             <Link
               href="/client/jobs/create"
-              className="inline-flex h-11 items-center justify-center gap-2 rounded-xl bg-red-500 px-5 text-sm font-semibold text-white shadow-sm transition hover:bg-red-400"
+              className="inline-flex h-11 items-center justify-center gap-2 rounded-xl bg-slate-950 px-5 text-sm font-semibold text-white shadow-sm transition hover:bg-slate-800"
             >
               <span className="text-lg leading-none">
                 +
@@ -162,7 +162,7 @@ export default async function ClientJobsPage() {
 
               <Link
                 href="/client/jobs/create"
-                className="mt-6 inline-flex h-11 items-center justify-center rounded-xl bg-red-500 px-5 text-sm font-semibold text-white transition hover:bg-red-400"
+                className="mt-6 inline-flex h-11 items-center justify-center rounded-xl bg-slate-950 px-5 text-sm font-semibold text-white transition hover:bg-slate-800"
               >
                 Post Your First Job
               </Link>

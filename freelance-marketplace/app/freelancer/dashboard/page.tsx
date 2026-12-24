@@ -176,7 +176,7 @@ export default async function FreelancerDashboard() {
     <>
       <Loginnavbar />
       <DashboardSidebar role="FREELANCER" />
-      <main className="min-h-screen bg-[#f5f6f8] pt-16 text-slate-900 sm:pt-20 lg:pl-[272px]">
+      <main className="min-h-screen bg-[#f7f7f5] pt-16 text-slate-900 sm:pt-20 lg:pl-[272px]">
         <div className="mx-auto max-w-[1600px] px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
           {/* =====================================================
               HEADER
@@ -184,8 +184,8 @@ export default async function FreelancerDashboard() {
           <section className="mb-5">
             <div className="flex flex-col gap-5 rounded-2xl border border-slate-200/80 bg-white p-4 shadow-sm sm:p-5 xl:flex-row xl:items-center xl:justify-between">
               <div>
-                <div className="mb-3 inline-flex items-center gap-2 rounded-full bg-rose-50 px-3 py-1 text-[11px] font-bold uppercase tracking-[0.16em] text-rose-600">
-                  <span className="h-1.5 w-1.5 rounded-full bg-rose-500" /> Freelancer workspace
+                <div className="mb-3 inline-flex items-center gap-2 rounded-full bg-slate-100 px-3 py-1 text-[11px] font-bold uppercase tracking-[0.16em] text-slate-900">
+                  <span className="h-1.5 w-1.5 rounded-full bg-slate-1000" /> Freelancer workspace
                 </div>
                 <h1 className="text-2xl font-bold tracking-tight text-slate-950 sm:text-3xl">
                   Welcome back, {freelancerName.split(" ")[0]}
@@ -197,7 +197,7 @@ export default async function FreelancerDashboard() {
               <div className="flex flex-wrap items-center gap-2 xl:justify-end">
                 <Link
                   href="/freelancer/recommendations"
-                  className="group inline-flex min-h-12 shrink-0 items-center gap-2 rounded-xl bg-red-500 px-4 py-2.5 text-sm font-bold text-white shadow-sm shadow-red-500/20 transition hover:bg-red-600 sm:px-4"
+                  className="group inline-flex min-h-12 shrink-0 items-center gap-2 rounded-xl bg-slate-950 px-4 py-2.5 text-sm font-bold text-white shadow-sm shadow-red-500/20 transition hover:bg-slate-800 sm:px-4"
                 >
                   <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-white/15 text-base">✦</span>
                   <span className="text-left leading-tight">
@@ -248,7 +248,7 @@ export default async function FreelancerDashboard() {
 
                 <div>
                   <div className="flex items-center gap-2">
-                    <span className="h-2 w-2 rounded-full bg-red-500" />
+                    <span className="h-2 w-2 rounded-full bg-slate-950" />
 
                     <h2 className="text-base font-semibold text-neutral-950">
                       Active Jobs
@@ -262,7 +262,7 @@ export default async function FreelancerDashboard() {
 
                 <Link
                   href="/jobs"
-                  className="text-xs font-semibold text-neutral-500 transition hover:text-red-500"
+                  className="text-xs font-semibold text-neutral-500 transition hover:text-slate-900"
                 >
                   View all →
                 </Link>
@@ -301,7 +301,7 @@ export default async function FreelancerDashboard() {
                         <div className="flex items-start justify-between gap-4">
 
                           <div className="min-w-0">
-                            <h3 className="truncate text-sm font-semibold text-neutral-900 transition group-hover:text-red-500">
+                            <h3 className="truncate text-sm font-semibold text-neutral-900 transition group-hover:text-slate-900">
                               {job.title}
                             </h3>
 
@@ -318,7 +318,7 @@ export default async function FreelancerDashboard() {
                             </div>
                           </div>
 
-                          <span className="shrink-0 rounded-full border border-red-100 bg-red-50 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wide text-red-500">
+                          <span className="shrink-0 rounded-full border border-slate-200 bg-slate-100 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wide text-slate-900">
                             {job.status.replace("_", " ")}
                           </span>
 
@@ -339,7 +339,7 @@ export default async function FreelancerDashboard() {
 
                 <div>
                   <div className="flex items-center gap-2">
-                    <span className="h-2 w-2 rounded-full bg-red-500" />
+                    <span className="h-2 w-2 rounded-full bg-slate-950" />
 
                     <h2 className="text-base font-semibold text-neutral-950">
                       Milestone Progress
@@ -353,7 +353,7 @@ export default async function FreelancerDashboard() {
 
                 <Link
                   href="/freelancer/jobs"
-                  className="text-xs font-semibold text-neutral-500 transition hover:text-red-500"
+                  className="text-xs font-semibold text-neutral-500 transition hover:text-slate-900"
                 >
                   View all →
                 </Link>
@@ -401,7 +401,7 @@ export default async function FreelancerDashboard() {
                                   ? "bg-neutral-900 text-white"
                                   : m.status === "PENDING"
                                     ? "bg-neutral-200 text-neutral-600"
-                                    : "bg-red-50 text-red-500"
+                                    : "bg-slate-100 text-slate-900"
                               }`}
                             >
                               {m.status}
@@ -424,7 +424,7 @@ export default async function FreelancerDashboard() {
 
                             <div className="h-2 overflow-hidden rounded-full bg-neutral-200">
                               <div
-                                className="h-full rounded-full bg-red-500 transition-all duration-500"
+                                className="h-full rounded-full bg-slate-950 transition-all duration-500"
                                 style={{
                                   width: `${progress}%`,
                                 }}
@@ -470,7 +470,7 @@ export default async function FreelancerDashboard() {
                               {m.status === "FUNDED" && (
                                 <Link
                                   href={`/freelancer/jobs/${m.job.id}/milestones`}
-                                  className="rounded-lg bg-red-500 px-3 py-2 text-xs font-semibold text-white transition hover:bg-red-400"
+                                  className="rounded-lg bg-slate-950 px-3 py-2 text-xs font-semibold text-white transition hover:bg-slate-800"
                                 >
                                   Submit Work
                                 </Link>
@@ -483,13 +483,13 @@ export default async function FreelancerDashboard() {
                               )}
 
                               {m.status === "SUBMITTED" && (
-                                <span className="rounded-lg bg-red-50 px-3 py-2 text-xs font-medium text-red-500">
+                                <span className="rounded-lg bg-slate-100 px-3 py-2 text-xs font-medium text-slate-900">
                                   Awaiting Approval
                                 </span>
                               )}
 
                               {m.status === "APPROVED" && (
-                                <span className="rounded-lg bg-red-50 px-3 py-2 text-xs font-medium text-red-500">
+                                <span className="rounded-lg bg-slate-100 px-3 py-2 text-xs font-medium text-slate-900">
                                   Awaiting Release
                                 </span>
                               )}
@@ -536,7 +536,7 @@ export default async function FreelancerDashboard() {
 
                 <Link
                   href="/freelancer/applications"
-                  className="text-xs font-semibold text-neutral-500 transition hover:text-red-500"
+                  className="text-xs font-semibold text-neutral-500 transition hover:text-slate-900"
                 >
                   View all →
                 </Link>
@@ -575,7 +575,7 @@ export default async function FreelancerDashboard() {
                         <div className="flex items-start justify-between gap-4">
 
                           <div className="min-w-0">
-                            <h3 className="truncate text-sm font-semibold text-neutral-900 transition group-hover:text-red-500">
+                            <h3 className="truncate text-sm font-semibold text-neutral-900 transition group-hover:text-slate-900">
                               {app.job.title}
                             </h3>
 
@@ -592,7 +592,7 @@ export default async function FreelancerDashboard() {
                               app.status === "ACCEPTED"
                                 ? "bg-neutral-900 text-white"
                                 : app.status === "REJECTED"
-                                  ? "bg-red-50 text-red-500"
+                                  ? "bg-slate-100 text-slate-900"
                                   : "bg-neutral-100 text-neutral-500"
                             }`}
                           >
@@ -618,7 +618,7 @@ export default async function FreelancerDashboard() {
 
                 <div>
                   <div className="flex items-center gap-2">
-                    <span className="h-2 w-2 rounded-full bg-red-500" />
+                    <span className="h-2 w-2 rounded-full bg-slate-950" />
 
                     <h2 className="text-base font-semibold text-neutral-950">
                       Recent Messages
@@ -632,7 +632,7 @@ export default async function FreelancerDashboard() {
 
                 <Link
                   href="/messages"
-                  className="text-xs font-semibold text-neutral-500 transition hover:text-red-500"
+                  className="text-xs font-semibold text-neutral-500 transition hover:text-slate-900"
                 >
                   Open inbox →
                 </Link>
@@ -694,7 +694,7 @@ export default async function FreelancerDashboard() {
 
                           </div>
 
-                          <span className="hidden text-neutral-300 transition group-hover:text-red-500 sm:block">
+                          <span className="hidden text-neutral-300 transition group-hover:text-slate-900 sm:block">
                             →
                           </span>
 
@@ -720,7 +720,7 @@ export default async function FreelancerDashboard() {
 
                 <div className="flex items-center gap-4">
 
-                  <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-red-500/10 text-lg text-red-500">
+                  <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-slate-950/10 text-lg text-slate-900">
                     ◇
                   </div>
 
@@ -740,14 +740,14 @@ export default async function FreelancerDashboard() {
                   className={`flex w-fit items-center gap-2 rounded-full px-3 py-1.5 text-xs font-semibold ${
                     walletConnected
                       ? "bg-white/10 text-white"
-                      : "bg-red-500/10 text-red-400"
+                      : "bg-slate-950/10 text-red-400"
                   }`}
                 >
                   <span
                     className={`h-1.5 w-1.5 rounded-full ${
                       walletConnected
                         ? "bg-green-400"
-                        : "bg-red-500"
+                        : "bg-slate-950"
                     }`}
                   />
 
@@ -861,7 +861,7 @@ export default async function FreelancerDashboard() {
           <div className="mt-6 flex justify-end">
             <Link
               href="/freelancer/completed"
-              className="text-xs font-semibold text-neutral-500 transition hover:text-red-500"
+              className="text-xs font-semibold text-neutral-500 transition hover:text-slate-900"
             >
               View completed jobs →
             </Link>

@@ -12,11 +12,9 @@ import {
   Bell,
   UserRound,
   Settings,
-  Sparkles,
   X,
   Menu,
   PlusCircle,
-  Clock3,
   LifeBuoy,
   ChevronRight,
 } from "lucide-react";
@@ -38,9 +36,7 @@ const clientLinks = [
 const freelancerLinks = [
   { label: "Overview", href: "/freelancer/dashboard", icon: LayoutDashboard },
   { label: "Find Jobs", href: "/jobs", icon: BriefcaseBusiness },
-  { label: "AI Recommendations", href: "/freelancer/recommendations", icon: Sparkles },
   { label: "Applications", href: "/freelancer/applications", icon: FileText },
-  { label: "Experience", href: "/freelancer/experience", icon: Clock3 },
   { label: "Messages", href: "/message", icon: MessageCircle },
   { label: "Wallet & Escrow", href: "/wallet", icon: Wallet },
   { label: "Notifications", href: "/notifications", icon: Bell },
@@ -55,9 +51,9 @@ export default function DashboardSidebar({ role }: DashboardSidebarProps) {
   const dashboardHref = role === "CLIENT" ? "/client/dashboard" : "/freelancer/dashboard";
 
   const sidebar = (
-    <aside className="flex h-full w-[272px] flex-col border-r border-slate-200/80 bg-white px-4 py-5 shadow-[0_8px_32px_rgba(15,23,42,0.03)]">
-      <Link href={dashboardHref} className="mb-8 flex items-center gap-3 rounded-2xl px-3 py-2 outline-none transition hover:bg-slate-50 focus-visible:ring-2 focus-visible:ring-rose-500">
-        <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-red-500 text-white shadow-sm shadow-red-500/20">
+    <aside className="flex h-full w-[256px] flex-col border-r border-slate-200 bg-white px-3 py-5">
+      <Link href={dashboardHref} className="mb-7 flex items-center gap-3 rounded-xl px-3 py-2 outline-none transition hover:bg-slate-50 focus-visible:ring-2 focus-visible:ring-slate-900">
+        <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-slate-950 text-white">
           <span className="text-lg font-black">F</span>
         </span>
         <span className="min-w-0">
@@ -80,16 +76,16 @@ export default function DashboardSidebar({ role }: DashboardSidebarProps) {
               href={href}
               onClick={() => setMobileOpen(false)}
               aria-current={active ? "page" : undefined}
-              className={`group relative flex min-h-11 items-center gap-3 rounded-xl px-3 py-2.5 text-[13px] font-semibold transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500 ${
+              className={`group relative flex min-h-11 items-center gap-3 rounded-xl px-3 py-2.5 text-[13px] font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-900 ${
                 active
-                  ? "bg-rose-50 text-rose-600 shadow-sm shadow-rose-950/[0.02]"
-                  : "text-slate-600 hover:bg-slate-50 hover:text-slate-950"
+                  ? "bg-slate-950 text-white"
+                  : "text-slate-600 hover:bg-slate-100 hover:text-slate-950"
               }`}
             >
-              {active && <span className="absolute bottom-2 left-0 top-2 w-[3px] rounded-r-full bg-red-500" />}
-              <Icon className={`h-[18px] w-[18px] shrink-0 transition-colors ${active ? "text-red-500" : "text-slate-400 group-hover:text-slate-700"}`} strokeWidth={1.8} />
+              {active && <span className="absolute bottom-2 left-0 top-2 w-[3px] rounded-r-full bg-slate-950" />}
+              <Icon className={`h-[18px] w-[18px] shrink-0 transition-colors ${active ? "text-white" : "text-slate-400 group-hover:text-slate-700"}`} strokeWidth={1.8} />
               <span className="min-w-0 flex-1">{label}</span>
-              {active && <ChevronRight className="h-4 w-4 text-rose-400" />}
+              {active && <ChevronRight className="h-4 w-4 text-white/60" />}
             </Link>
           );
         })}
@@ -104,7 +100,7 @@ export default function DashboardSidebar({ role }: DashboardSidebarProps) {
         <Link
           href="/contact"
           onClick={() => setMobileOpen(false)}
-          className="mt-3 inline-flex items-center gap-1 text-xs font-bold text-rose-600 transition hover:text-rose-700"
+          className="mt-3 inline-flex items-center gap-1 text-xs font-bold text-slate-900 transition hover:underline"
         >
           Contact support <ChevronRight className="h-3.5 w-3.5" />
         </Link>
@@ -120,7 +116,7 @@ export default function DashboardSidebar({ role }: DashboardSidebarProps) {
           aria-label={mobileOpen ? "Close dashboard menu" : "Open dashboard menu"}
           aria-expanded={mobileOpen}
           onClick={() => setMobileOpen((open) => !open)}
-          className="flex h-10 w-10 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-700 shadow-md transition hover:border-rose-200 hover:text-rose-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500"
+          className="flex h-10 w-10 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-700 shadow-sm transition hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-900"
         >
           {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
         </button>

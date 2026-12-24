@@ -12,8 +12,8 @@ const oswald = Oswald({
 });
 
 export const metadata: Metadata = {
-  title: "Blockchain Freelance Marketplace",
-  description: "AI + Blockchain powered freelancing platform",
+  title: "Freelanzo | Find work. Hire talent.",
+  description: "A simpler way to find freelance work, hire trusted talent and manage projects.",
 };
 
 export default function RootLayout({ 
@@ -23,7 +23,7 @@ export default function RootLayout({
 }) { 
   return ( 
   <html lang="en" className={oswald.variable}> 
-  <body className="bg-slate-950 text-white"> 
+  <body className="bg-[#f7f7f5] text-slate-950 antialiased"> 
     <Providers>
       <AuthProvider>{children}</AuthProvider>
       <Toaster richColors position="top-right" />
